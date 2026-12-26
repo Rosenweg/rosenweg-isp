@@ -53,7 +53,7 @@ class AllgAttrappe {
       );
     }
     if (methode == 'POST' && pfad == '/api/isp/allgemeine-ports/me') {
-      if (k['subscriber_id'] != 1) return _nein(403, 'Das ist nicht dein Anschluss');
+      if (k['subscriber_id'] != 1) return _nein(403, 'Das ist nicht Ihr Anschluss');
       final port = k['port_id'];
       final ort = '${k['ort'] ?? ''}'.trim();
       if (port == null && ort.isEmpty) return _nein(400, 'Dose aus der Liste wählen oder den Ort beschreiben');
@@ -65,7 +65,7 @@ class AllgAttrappe {
       final bez = '${k['bezeichnung'] ?? ''}'.trim();
       if (bez.isEmpty) return _nein(400, 'Bezeichnung fehlt oder ist ungültig (höchstens 80 Zeichen)');
       final ip = '${k['ip'] ?? ''}';
-      if (!ip.startsWith('100.64.99.')) return _nein(400, 'Die Adresse liegt nicht im Block deiner Wohnung');
+      if (!ip.startsWith('100.64.99.')) return _nein(400, 'Die Adresse liegt nicht im Block Ihrer Wohnung');
       final offen = antraege.where((a) => a['status'] == 'beantragt' || a['status'] == 'aktiv').toList();
       if (offen.any((a) => a['mac'] == mac)) return _nein(409, 'Für dieses Gerät gibt es schon einen offenen oder aktiven Antrag');
       if (offen.any((a) => a['ip'] == ip)) return _nein(409, 'Diese Adresse ist schon in einem anderen Antrag vorgesehen');

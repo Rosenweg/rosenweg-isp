@@ -128,10 +128,10 @@ class VxAttrappe {
     final admin = technik && q['nur'] != 'meine';
     final alsTechnik = technik && k['als_technik'] == true;
     if (p == '/api/isp/usernetz-vrfs') {
-      if (methode == 'GET') return q['wohnung_id'] == '3' ? (status: 200, json: {'vrfs': vrfs}) : _f(403, 'Nicht deine Wohnung');
+      if (methode == 'GET') return q['wohnung_id'] == '3' ? (status: 200, json: {'vrfs': vrfs}) : _f(403, 'Nicht Ihre Wohnung');
       if (methode == 'POST') {
         final name = '${k['name'] ?? ''}';
-        if (k['wohnung_id'] != 3) return _f(403, 'Nicht deine Wohnung');
+        if (k['wohnung_id'] != 3) return _f(403, 'Nicht Ihre Wohnung');
         if (!RegExp(r'^[A-Za-z0-9 ._-]{1,32}$').hasMatch(name)) return _f(400, 'Name: 1–32 Zeichen, nur Buchstaben, Ziffern, Leerzeichen und . _ -');
         if (vrfs.any((v) => v['name'] == name)) return _f(409, 'Diesen Namen gibt es in der Wohnung schon');
         final v = {'id': _naechstesVrf++, 'name': name, 'created_at': '2026-12-23T10:00:00Z', 'netze': <Map<String, dynamic>>[]};
@@ -142,7 +142,7 @@ class VxAttrappe {
     if (!p.startsWith('/api/isp/vxlans')) return null;
     final rest = p.substring('/api/isp/vxlans'.length);
     if (rest.isEmpty && methode == 'GET') {
-      if (!admin && q['wohnung_id'] != null && q['wohnung_id'] != '3') return _f(403, 'Nicht deine Wohnung');
+      if (!admin && q['wohnung_id'] != null && q['wohnung_id'] != '3') return _f(403, 'Nicht Ihre Wohnung');
       return (
         status: 200,
         json: {'vxlans': admin ? [for (final v in vxlans) _alsTechnik(v)] : [for (final v in vxlans) if (v['nur_technik'] != true) v], 'vorgaben': {'unterlage': 'wireguard', 'port': 4789, 'mtu': 1500, 'lernen': false, 'port_wireguard': 51820, 'mtu_wireguard': 1370}, 'schleife_hinweis': schleife, 'is_admin': technik}
@@ -168,7 +168,7 @@ class VxAttrappe {
       // ohne Wohnung: nur die Technik (als_technik=1) fuer ein bestehendes VXLAN der Technik
       final ohne = q['wohnung_id'] == null && technik && q['als_technik'] == '1';
       if (q['wohnung_id'] == null && !(ohne && vx != null && _vx(vx)?['besitz'] == 'technik')) return _f(400, 'wohnung_id Pflicht');
-      if (!ohne && wid != 3 && !(technik && _wohnungen.containsKey(wid))) return _f(403, 'Nicht deine Wohnung');
+      if (!ohne && wid != 3 && !(technik && _wohnungen.containsKey(wid))) return _f(403, 'Nicht Ihre Wohnung');
       return (
         status: 200,
         json: {
@@ -207,7 +207,7 @@ class VxAttrappe {
     if (rest.isEmpty && methode == 'POST') {
       final wid = k['wohnung_id'];
       if (wid is! int) return _f(400, 'wohnung_id Pflicht');
-      if (!alsTechnik && wid != 3) return _f(403, 'Nicht deine Wohnung');
+      if (!alsTechnik && wid != 3) return _f(403, 'Nicht Ihre Wohnung');
       final besitzTechnik = k['besitz'] == 'technik';
       if (besitzTechnik && !alsTechnik) return _f(403, 'Nur die Technik (im ISP-Admin) legt VXLANs der Technik an');
       if (!alsTechnik && k['schleife_bestaetigt'] != true) return _f(400, 'Bitte den Schleifen-Hinweis bestätigen', {'schleife_hinweis': schleife});

@@ -252,7 +252,7 @@ class Attrappe implements Transport {
     if (bez.isEmpty || bez.length > 80) return (status: 400, json: {'error': 'Bezeichnung fehlt oder ist ungültig (höchstens 80 Zeichen, keine < > oder Steuerzeichen)'});
     final ip = '${k['ziel_ip'] ?? ''}';
     if (k['subscriber_id'] != 1 || !_reserviert.keys.any((n) => '100.64.99.$n' == ip)) {
-      return (status: 409, json: {'error': 'Für diese Adresse gibt es keine Reservierung an deinem Anschluss'});
+      return (status: 409, json: {'error': 'Für diese Adresse gibt es keine Reservierung an Ihrem Anschluss'});
     }
     if (_pf.any((f) => f['ziel_ip'] == ip && f['ziel_port'] == port && f['status'] != 'abgelehnt')) {
       return (status: 409, json: {'error': 'Für dieses Gerät und diesen Port gibt es schon die Freigabe #${_pf.first['id']}'});
@@ -464,10 +464,10 @@ class Attrappe implements Transport {
           }
         );
       case 'POST /api/isp/ipv6-client/me':
-        if (k['subscriber_id'] != 1) return (status: 403, json: {'error': 'Das ist nicht dein Anschluss'});
+        if (k['subscriber_id'] != 1) return (status: 403, json: {'error': 'Das ist nicht Ihr Anschluss'});
         final g = _v6Geraete.where((g) => g['mac'] == k['mac']).firstOrNull;
         if (g == null) {
-          return (status: 400, json: {'error': 'Das Gerät hat keine Reservierung an diesem Anschluss — zuerst beim Anschluss deiner Wohnung eine Adresse für das Gerät reservieren'});
+          return (status: 400, json: {'error': 'Das Gerät hat keine Reservierung an diesem Anschluss — zuerst beim Anschluss Ihrer Wohnung eine Adresse für das Gerät reservieren'});
         }
         if (_v6.any((a) => a['geraet_mac'] == k['mac'] && (a['status'] == 'beantragt' || a['status'] == 'aktiv'))) {
           return (status: 409, json: {'error': 'Für dieses Gerät gibt es schon einen offenen oder aktiven Antrag'});
@@ -480,7 +480,7 @@ class Attrappe implements Transport {
       case 'GET /api/isp/vlan-requests?nur=meine':
         return (status: 200, json: {'vlan_requests': ohneWohnung ? [] : _netze});
       case 'POST /api/isp/vlan-requests':
-        if (k['wohnung_id'] != 3) return (status: 403, json: {'error': 'Diese Einheit gehört nicht zu dir'});
+        if (k['wohnung_id'] != 3) return (status: 403, json: {'error': 'Diese Einheit gehört nicht zu Ihnen'});
         final f = _netzFehler(k, neu: true);
         if (f != null) return (status: 400, json: {'error': f});
         final vx = k['art'] == 'vxlan' ? this.vx.vxlans.where((v) => v['id'] == k['vxlan_id']).firstOrNull : null;

@@ -518,7 +518,7 @@ class _VpnKontoSeiteState extends State<VpnKontoSeite> {
                 ] else if (konfig == null && !widget.dienste.vpn.dauerhaft)
                   const Erklaerung('Im Browser wird kein Schlüssel gespeichert: QR-Code und Datei gab es einmal, gleich nach dem Anlegen. '
                       'Der Schlüssel ist nur auf dem Gerät, das sie damals übernommen hat. '
-                      'Für ein weiteres Gerät (oder wenn die Datei verloren ist) lege ein neues VPN-Konto an und lösche dieses.')
+                      'Für ein weiteres Gerät (oder wenn die Datei verloren ist) legen Sie ein neues VPN-Konto an und löschen Sie dieses.')
                 else if (konfig == null)
                   const Erklaerung('Der Schlüssel dieses VPN-Kontos liegt nicht auf diesem Gerät. Er bleibt dort, wo das Konto angelegt wurde. '
                       'Legen Sie hier ein neues VPN-Konto an, wenn Sie dieses Gerät verbinden wollen.')

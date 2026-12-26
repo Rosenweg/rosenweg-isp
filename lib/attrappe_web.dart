@@ -131,10 +131,10 @@ class WebAttrappe {
       'empfehlung': trifft
           ? null
           : apex
-              ? 'An der Zonenwurzel ist kein CNAME erlaubt — trag dort A $_v4 und AAAA $_v6 ein. Für Unterdomänen ist ein CNAME auf $cnameZiel besser, der folgt einem Adresswechsel von selbst.'
+              ? 'An der Zonenwurzel ist kein CNAME erlaubt — tragen Sie dort A $_v4 und AAAA $_v6 ein. Für Unterdomänen ist ein CNAME auf $cnameZiel besser, der folgt einem Adresswechsel von selbst.'
               : zone != null
-                  ? 'Der Name liegt in unserer Zone $zone — wir können den CNAME auf $cnameZiel für dich setzen.'
-                  : 'Empfohlen: ein CNAME auf $cnameZiel. Der folgt einem Adresswechsel von selbst; feste A-/AAAA-Einträge musst du bei jedem Wechsel einzeln nachziehen.',
+                  ? 'Der Name liegt in unserer Zone $zone — wir können den CNAME auf $cnameZiel für Sie setzen.'
+                  : 'Empfohlen: ein CNAME auf $cnameZiel. Der folgt einem Adresswechsel von selbst; feste A-/AAAA-Einträge müssen Sie bei jedem Wechsel einzeln nachziehen.',
       'resolver': 'oeffentlich',
       'cname_ziel': trifft ? cnameZiel : null,
       'eigene_zone': ?zone,

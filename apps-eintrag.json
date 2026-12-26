@@ -6,7 +6,7 @@
   "paket": "ch.rosenweg4303.internet",
   "logo": "/img/apps/rosenweg-internet.png?v=20261128",
   "reihenfolge": 110,
-  "text": "Dein Anschluss und das Rosenweg-Netz: Störungen im Haus, WLAN mit QR-Code (Haus und Gast), WireGuard-VPN mit Schlüssel auf dem Gerät, Speedtest ins Haus, Mailboxen.",
+  "text": "Ihr Anschluss und das Rosenweg-Netz: Störungen im Haus, WLAN mit QR-Code (Haus und Gast), WireGuard-VPN mit Schlüssel auf dem Gerät, Speedtest ins Haus, Mailboxen.",
   "fuer": "Für Bewohner mit Wohnung im Rosenweg, ab dem Einzug (Mieter, Mitbewohner, selbst bewohnende Eigentümer). Auf den geteilten Telefonen nur Übersicht und Gast-WLAN.",
   "technik": false
 }

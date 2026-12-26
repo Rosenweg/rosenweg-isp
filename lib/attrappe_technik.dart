@@ -985,7 +985,7 @@ class TechnikAttrappe {
       final email = '${k['user_email'] ?? 'technik@example.org'}'.toLowerCase();
       final vlan = _vpnHeim[email];
       if (vlan == null) {
-        return _nein(400, 'VPN ins Hausnetz gibt es nur für Personen, die in einer Wohnung wohnen (ab dem Einzugsdatum). In der Objektverwaltung ist für dich keine solche Wohnung erfasst.');
+        return _nein(400, 'VPN ins Hausnetz gibt es nur für Personen, die in einer Wohnung wohnen (ab dem Einzugsdatum). In der Objektverwaltung ist für Sie keine solche Wohnung erfasst.');
       }
       final id = _naechstesVpn++;
       final zeile = <String, dynamic>{

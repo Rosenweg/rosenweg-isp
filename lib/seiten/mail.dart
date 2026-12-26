@@ -276,7 +276,7 @@ Future<void> _passwortAnzeigen(BuildContext context, SchirmSchutz schutz, String
         content: Geheim(
           schutz: schutz,
           kind: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-            const Text('Ihr Passwort. Es wird nur jetzt angezeigt; speichere es in Ihrem Passwortmanager.'),
+            const Text('Ihr Passwort. Es wird nur jetzt angezeigt; speichern Sie es in Ihrem Passwortmanager.'),
             const SizedBox(height: 12),
             SelectableText(passwort, style: const TextStyle(fontFamily: 'monospace', fontSize: 18)),
           ]),
