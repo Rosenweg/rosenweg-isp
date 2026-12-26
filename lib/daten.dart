@@ -612,7 +612,7 @@ class V6Antrag {
   /// des Hausnetzes (siehe [v6Zeilen]). null, wenn der Server nichts liefert.
   final Map<String, dynamic>? wan;
 
-  /// Zeilen fuer den Kasten «WAN deines Routers».
+  /// Zeilen fuer den Kasten «WAN Ihres Routers».
   List<(String, String)> get wanZeilen => [
         if (_text(wan?['adresse']) != null) ('Adresse des Routers', _text(wan!['adresse'])!),
         ...v6Zeilen(wan),

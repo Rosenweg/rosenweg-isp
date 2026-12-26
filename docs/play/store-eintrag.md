@@ -25,32 +25,32 @@ eine App für alle (Bewohner und Technik), Prüfzugang = Prüfkonto mit erfunden
 
 ## Kurzbeschreibung (höchstens 80 Zeichen)
 
-> Dein Anschluss im Rosenweg-Netz: Störungen, WLAN, VPN, eigene Netze und Mail.
+> Ihr Anschluss im Rosenweg-Netz: Störungen, WLAN, VPN, eigene Netze und Mail.
 
 ## Vollständige Beschreibung (höchstens 4000 Zeichen)
 
 > Rosenweg ISP ist die App der Wohnsiedlung Rosenweg für den Internet-Anschluss der
-> Bewohnerinnen und Bewohner. Sie zeigt, wie es deinem Anschluss geht, und du erledigst
-> hier, wofür du sonst die Webseite öffnen müsstest.
+> Bewohnerinnen und Bewohner. Sie zeigt, wie es Ihrem Anschluss geht, und Sie erledigen
+> hier, wofür Sie sonst die Webseite öffnen müssten.
 >
 > Übersicht
-> • Zustand deines Anschlusses und geplante Wartungen oder Störungen in deinem Haus
+> • Zustand Ihres Anschlusses und geplante Wartungen oder Störungen in Ihrem Haus
 > • Meldung auf das Telefon, wenn die Technik eine Wartung oder Störung einträgt
 > • Speedtest ins Haus
 >
 > WLAN
 > • Haus-WLAN und Gast-WLAN mit QR-Code zum Verbinden
-> • Gastnetz an deiner Dose ein- und ausschalten
+> • Gastnetz an Ihrer Dose ein- und ausschalten
 >
 > Netz
-> • Adressblock deiner Wohnung: welche Adressen belegt sind, Geräte fest reservieren
+> • Adressblock Ihrer Wohnung: welche Adressen belegt sind, Geräte fest reservieren
 > • Portweiterleitungen beantragen, standardmässig nur aus dem Rosenweg-Netz erreichbar
 > • Eigene Netze: ansehen, ändern, beantragen; Mitnutzer und WLAN-Passwort
 > • IPv6-Präfix für den eigenen Router
 > • Für Fortgeschrittene: VXLAN, Web-Routing (Reverse-Proxy, Umleitungen)
 >
 > VPN
-> • WireGuard-VPN-Konten für unterwegs; der private Schlüssel entsteht auf deinem Gerät
+> • WireGuard-VPN-Konten für unterwegs; der private Schlüssel entsteht auf Ihrem Gerät
 >   und verlässt es nicht
 >
 > Mail
@@ -59,7 +59,7 @@ eine App für alle (Bewohner und Technik), Prüfzugang = Prüfkonto mit erfunden
 >
 > Für wen?
 > Die App ist für Personen, die im Rosenweg wohnen und ein Rosenweg-Konto haben. Ohne Konto
-> kannst du unter «Vorführung ansehen» die ganze App mit erfundenen Beispieldaten ansehen;
+> können Sie unter «Vorführung ansehen» die ganze App mit erfundenen Beispieldaten ansehen;
 > dabei wird nichts gesendet.
 >
 > Die App ist quelloffen (GPL-3.0): https://github.com/Rosenweg/rosenweg-isp

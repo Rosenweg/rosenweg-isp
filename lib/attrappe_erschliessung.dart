@@ -47,7 +47,7 @@ class ErschlAttrappe {
       final bemerkung = '${k['bemerkung'] ?? ''}'.trim();
       if (bemerkung.length > 1000 || bemerkung.contains(RegExp('[<>]'))) return _nein(400, 'Bemerkung ist ungültig (höchstens 1000 Zeichen)');
       if (k['kosten_gelesen'] != true) return _nein(400, 'Bitte den Hinweis zu den Kosten bestätigen');
-      if (!ohneAnschluss || k['wohnung_id'] != _objekt['wohnung_id']) return _nein(403, 'Zu diesem Objekt hast du keinen aktiven Kontakt');
+      if (!ohneAnschluss || k['wohnung_id'] != _objekt['wohnung_id']) return _nein(403, 'Zu diesem Objekt haben Sie keinen aktiven Kontakt');
       if (offen) return _nein(409, 'Für dieses Objekt läuft schon ein Antrag auf Erschliessung');
       final neu = <String, dynamic>{
         'id': _naechstes++, 'wohnung_id': 80, 'objekt': 'RW11-2.OG', 'art': k['art'],

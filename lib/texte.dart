@@ -214,7 +214,7 @@ class InfoKnopf extends StatelessWidget {
 class FehlerSatz {
   const FehlerSatz(this.satz, {this.einzelheiten});
 
-  /// Was ist passiert, was kannst du tun.
+  /// Was ist passiert, was können Sie tun.
   final String satz;
 
   /// Roher Text (Server, Netz); null = der Satz sagt schon alles.
