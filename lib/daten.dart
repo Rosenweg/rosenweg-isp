@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import 'package:rosenweg_basis/rosenweg_basis.dart';
+import 'daten_dose.dart';
 import 'texte.dart';
 
 /// Datenklassen der Haupt-API (lesen tolerant: fehlende Felder werden leer).
@@ -1052,10 +1053,11 @@ class IspApi {
 
   /// Adresse im eigenen Block fuer ein Geraet reservieren. Der Server prueft Block, MAC,
   /// ob die Adresse frei ist und ob das Geraet an der eigenen Dose bzw. im Haus haengt.
-  Future<void> adresseReservieren(int anschluss, {required String ip, required String mac, required String bezeichnung}) =>
-      api.post('/api/isp/subscribers/me/$anschluss/reservierungen', {'ip': ip, 'mac': mac, 'bezeichnung': bezeichnung});
+  Future<DoseMeldung> adresseReservieren(int anschluss, {required String ip, required String mac, required String bezeichnung}) async =>
+      DoseMeldung.aus(await api.post('/api/isp/subscribers/me/$anschluss/reservierungen', {'ip': ip, 'mac': mac, 'bezeichnung': bezeichnung}));
 
-  Future<void> reservierungLoesen(int anschluss, int reservierung) => api.delete('/api/isp/subscribers/me/$anschluss/reservierungen/$reservierung');
+  Future<DoseMeldung> reservierungLoesen(int anschluss, int reservierung) async =>
+      DoseMeldung.aus(await api.delete('/api/isp/subscribers/me/$anschluss/reservierungen/$reservierung'));
 
   /// Netzwerk-Antraege und eigene Netze der Person (eigene und mitgenutzte).
   Future<List<NetzAntrag>> netzAntraege() async {

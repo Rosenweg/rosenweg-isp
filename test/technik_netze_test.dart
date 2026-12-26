@@ -198,6 +198,24 @@ void main() {
     expect(find.byKey(const ValueKey('netz-13')), findsOneWidget);
   });
 
+  testWidgets('Bewilligen: Hinweis, wenn die VLAN-Nummer nicht gegen UniFi geprüft ist', (t) async {
+    final (a, _) = await zeigen(t);
+    const satz = 'UniFi war nicht erreichbar. Bitte prüfen Sie, ob die Nummer dort frei ist.';
+    a.erzwungen['GET /api/isp/vlan-requests/13/allocation-preview'] = (status: 200, json: {'suggested_vlan_id': 1306, 'assigned_router_id': 2, 'allocation': {'cidr': '192.168.113.32/28'}, 'vlan_hinweis': satz});
+    a.erzwungen['PUT /api/isp/vlan-requests/13'] = (status: 200, json: {'id': 13, 'status': 'approved', 'vlan_hinweis': satz});
+    await t.tap(inKarte(13, 'Bewilligen'));
+    await t.pumpAndSettle();
+    expect(find.text(satz), findsOneWidget);
+    await t.tap(find.text('Bewilligen & einrichten'));
+    await t.pumpAndSettle();
+    await t.tap(find.widgetWithText(FilledButton, 'Bewilligen'));
+    await t.pumpAndSettle();
+    expect(find.text('Bewilligt, aber bitte prüfen'), findsOneWidget);
+    await t.tap(find.text('Verstanden'));
+    await t.pumpAndSettle();
+    expect(find.text('Antrag #13 bewilligen'), findsNothing);
+  });
+
   testWidgets('Genehmigen: Vorschlag des Servers vorbelegt; Rueckfrage sagt, was passiert; Ergebnis des Einrichtens', (t) async {
     final (a, _) = await zeigen(t);
     await t.tap(inKarte(13, 'Bewilligen'));

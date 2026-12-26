@@ -157,7 +157,7 @@ void main() {
     expect(find.text('100.64.99.31'), findsOneWidget);
     expect(find.textContaining('Drucker Büro'), findsOneWidget);
     expect(find.text('belegt (reserviert)'), findsOneWidget);
-    expect(find.text('Gerät entfernen'), findsNWidgets(2)); // die eigene Reservierung und das Gerät am allgemeinen Anschluss
+    expect(find.text('Gerät entfernen'), findsNWidgets(3)); // die eigene Reservierung, das Gerät ohne feste Adresse und das am allgemeinen Anschluss
     // .30 gibt die Technik vor: keine Aktion; .32 belegt ein Geraet ohne Reservierung, .33-.39 sind frei
     expect(find.text('Eintragen'), findsNWidgets(8));
 
@@ -178,7 +178,7 @@ void main() {
     expect(post.koerper, {'ip': '100.64.99.33', 'mac': 'b8:27:eb:10:20:33', 'bezeichnung': 'Bastelrechner'});
     expect(find.byType(AlertDialog), findsNothing);
     expect(find.textContaining('Bastelrechner'), findsOneWidget);
-    expect(find.text('Gerät entfernen'), findsNWidgets(3)); // zwei eigene, eines am allgemeinen Anschluss
+    expect(find.text('Gerät entfernen'), findsNWidgets(4)); // zwei eigene, eines ohne feste Adresse, eines am allgemeinen Anschluss
 
     await t.tap(find.text('Gerät entfernen').first); // Drucker Büro, 100.64.99.31
     await t.pumpAndSettle();

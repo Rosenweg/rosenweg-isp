@@ -144,6 +144,14 @@ Anschlusspunkt.
   aussen erreichbar ist, oder IPv6 für Ihren Router), sagt Ihnen die App, was zuerst weg muss.
   Die erste Adresse im Block gibt die Technik vor. Das «i» neben einem eingetragenen Gerät zeigt
   Maske, Gateway und DNS. Die brauchen Sie nur, wenn Sie ein Gerät von Hand einrichten.
+- **Netze an dieser Dose.** Erscheint, sobald eines Ihrer eigenen Netze läuft. Mit dem Schalter
+  kommt das Netz zusätzlich an Ihre Netzwerkdose, für einen eigenen Router oder WLAN-Sender, der
+  mehrere Netze kennt. Geräte direkt an der Dose bleiben, wo sie sind. In der Ansicht «Experte»
+  wählen Sie auch, welches Netz ohne Kennzeichnung (ungetaggt) anliegt. Ein solcher Wechsel gilt
+  zuerst 5 Minuten zur Probe: Ohne «Wechsel behalten» stellen wir die Dose von selbst zurück.
+- **Geräte ohne feste Adresse.** Für Geräte, die an die Dose dürfen, aber keine Adresse im Hausnetz
+  brauchen. Achtung: Sobald das erste Gerät eingetragen ist, lässt die Dose nur noch eingetragene
+  Geräte zu.
 - **Gast-WLAN über meinen eigenen WLAN-Sender ausstrahlen (VLAN 8, getaggt).** Der Schalter legt
   das Gastnetz «Rosenweg-Guest» zusätzlich auf Ihre Dose. So kann Ihr eigener WLAN-Sender
   (Access Point) es ausstrahlen. Sie müssen es in Ihrem Router oder WLAN-Sender einem eigenen WLAN
@@ -436,6 +444,13 @@ Ein Antrag wartet, bis Sie ihn bewilligen oder ablehnen. Der Bewohner sieht dana
 - **Allgemeine Anschlüsse.** Dosen, die zu keiner Wohnung gehören. Sie legen Dosen an und löschen
   sie. Anträge von Bewohnern für ein Gerät an einer solchen Dose bewilligen Sie oder lehnen sie
   ab. Ein bewilligtes Gerät können Sie wieder entziehen.
+
+### Netze und Geräte an der Dose
+
+Im Dialog «Anschluss bearbeiten» stehen dieselben zwei Abschnitte wie bei den Bewohnern, mit allen
+Netzen der Wohnung. «Dose fest eingestellt» (unter «Weitere Angaben») sperrt die Auswahl der Netze.
+Hängt ein Zurückstellen, sehen Sie den Grund, die Zahl der Versuche und wie der Port stehen muss.
+Stellen Sie ihn in UniFi so ein und wählen Sie dann «Von Hand erledigt».
 
 ## Netze
 

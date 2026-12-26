@@ -3,8 +3,10 @@ import 'package:material_ui/material_ui.dart';
 import 'package:rosenweg_basis/rosenweg_basis.dart';
 
 import '../daten.dart';
+import '../daten_dose.dart';
 import '../daten_technik_anschluss.dart';
 import 'anschluss.dart';
+import 'dose_netze.dart';
 import 'technik_formular.dart';
 import 'technik_liste.dart';
 import 'technik_senden.dart';
@@ -130,6 +132,7 @@ class _AnschlussDialogState extends State<_AnschlussDialog> {
   late String? _port = _alt.switchPort;
   late String? _vlan = _alt.portProfil != null ? 'profile:${_alt.portProfil}' : (_alt.vlan != null ? 'vlan:${_alt.vlan}' : null);
   late bool _gastnetz = _alt.gastnetz;
+  late bool _doseFest = _alt.doseFest;
   late final _down = TextEditingController(text: _alt.down?.toString() ?? '');
   late final _up = TextEditingController(text: _alt.up?.toString() ?? '');
   late final _eigen = TextEditingController(text: _alt.eigenleistung == null || _alt.eigenleistung == 0 ? '' : _alt.eigenleistung!.toStringAsFixed(2));
@@ -193,7 +196,7 @@ class _AnschlussDialogState extends State<_AnschlussDialog> {
   Future<void> _reservieren(BlockAdresse adresse, {String? mac}) async {
     final a = _adressen;
     if (a == null) return;
-    final ok = await tkDialog<bool>(
+    final m = await tkDialog<DoseMeldung>(
       context: context,
       builder: (_) => ReservierenDialog(
         api: widget.api,
@@ -204,15 +207,16 @@ class _AnschlussDialogState extends State<_AnschlussDialog> {
         hinweis: 'Sobald Geräte eingetragen sind, lässt die Dose nur noch diese Geräte durch (alle anderen MACs kommen nicht durch).',
       ),
     );
-    if (ok == true) {
+    if (m != null) {
       _geaendert = true;
       await _adressenLaden();
+      if (mounted && !m.leer) await zeigeDoseMeldung(context, 'Das Gerät ist eingetragen.', m);
     }
   }
 
   Future<void> _loesen(BlockAdresse adresse) async {
     try {
-      final r = await heikleAktion<bool>(context,
+      final r = await heikleAktion<DoseMeldung>(context,
           titel: 'Gerät entfernen?',
           zusammenfassung: '${adresse.ip}${adresse.mac != null ? ' · ${adresse.mac}' : ''}${adresse.name != null ? ' · ${adresse.name}' : ''}',
           folgen: const [
@@ -220,13 +224,12 @@ class _AnschlussDialogState extends State<_AnschlussDialog> {
             'Die Dose lässt danach nur noch die übrigen eingetragenen Geräte durch.',
           ],
           ja: Tun.geraetEntfernen,
-          aktion: (_) async {
-            await widget.api.tkReservierungLoesen(_alt.id!, adresse.eigeneReservierung!);
-            return true;
-          });
+          aktion: (_) => widget.api.tkReservierungLoesen(_alt.id!, adresse.eigeneReservierung!));
       if (r.erledigt) {
         _geaendert = true;
         await _adressenLaden();
+        final m = r.wert;
+        if (mounted && m != null && !m.leer) await zeigeDoseMeldung(context, 'Das Gerät ist entfernt.', m);
       }
     } catch (e) {
       if (mounted) setState(() => _fehler = fehlerSatz(e).satz);
@@ -270,6 +273,7 @@ class _AnschlussDialogState extends State<_AnschlussDialog> {
       'eigenleistung_chf': eigen == null || eigen == 0 ? null : eigen,
       'eigenleistung_datum': datum.isEmpty ? null : datum,
       'gastnetz': _gastnetz,
+      if (!_neu) 'dose_fest': _doseFest,
       'notizen': _notiz.text.isEmpty ? null : _notiz.text,
     };
     final neuerPort = _switch != null && _port != null;
@@ -418,11 +422,15 @@ class _AnschlussDialogState extends State<_AnschlussDialog> {
                     decoration: BoxDecoration(color: f.surfaceContainerHigh, borderRadius: BorderRadius.circular(8)),
                     child: _adressTeil(context),
                   ),
+                  if (!_neu && _alt.switchName != null && _alt.switchPort != null) ...[
+                    DoseNetzeTeil(api: widget.api, anschluss: _alt.id!, technik: true),
+                    DoseGeraeteTeil(api: widget.api, anschluss: _alt.id!, technik: true, stand: _adressen),
+                  ],
                   const SizedBox(height: 4),
                   // Selten gebraucht: zugeklappt, ausser es steht schon etwas drin
                   TkWeitereAngaben(
-                    offen: _eigen.text.isNotEmpty || _datum.text.isNotEmpty || _mac.text.isNotEmpty || _fixIp.text.isNotEmpty || _gastnetz || _notiz.text.isNotEmpty,
-                    hinweis: 'Eigenleistung, Datum, Gast-WLAN, Notizen',
+                    offen: _eigen.text.isNotEmpty || _datum.text.isNotEmpty || _mac.text.isNotEmpty || _fixIp.text.isNotEmpty || _gastnetz || _doseFest || _notiz.text.isNotEmpty,
+                    hinweis: 'Eigenleistung, Datum, Gast-WLAN, Dose, Notizen',
                     kinder: [
                   FormularRaster(spalten: 2, children: [
                     TextField(
@@ -477,6 +485,15 @@ class _AnschlussDialogState extends State<_AnschlussDialog> {
                     value: _gastnetz,
                     onChanged: _arbeitet ? null : (v) => setState(() => _gastnetz = v),
                   ),
+                  if (!_neu)
+                    SwitchListTile(
+                      key: const ValueKey('tk-dose-fest'),
+                      contentPadding: EdgeInsets.zero,
+                      title: Text('Dose fest eingestellt', style: t.bodyMedium),
+                      subtitle: const Text('Die Netze an dieser Dose lassen sich dann nicht umstellen, auch nicht von der Technik. Gilt nach dem Speichern.'),
+                      value: _doseFest,
+                      onChanged: _arbeitet ? null : (v) => setState(() => _doseFest = v),
+                    ),
                   TextField(controller: _notiz, maxLines: 2, decoration: const InputDecoration(labelText: 'Notizen', border: _rahmen)),
                     ],
                   ),
