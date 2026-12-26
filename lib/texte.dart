@@ -146,6 +146,12 @@ abstract final class Wort {
   /// Reservierungen im Adressblock.
   static const meineGeraete = 'Meine Geräte';
   static const meineGeraeteFach = 'feste Adressen';
+
+  /// Eigene Netze an der Netzwerkdose der Wohnung (nicht der Antrag auf ein Netz).
+  static const netzeAnDose = 'Netze an dieser Dose';
+
+  /// Geräte auf der Freigabeliste der Dose, die keine Adresse im Hausnetz brauchen.
+  static const geraeteOhneAdresse = 'Geräte ohne feste Adresse';
 }
 
 /// Ruhige Erklaerung (grau, «i»): fuer alles, was nur erklaert. Ersetzt den farbigen `Hinweis`

@@ -450,7 +450,18 @@ class _GenehmigenDialogState extends State<_GenehmigenDialog> {
     });
     try {
       final r = await tkSenden(context, () => widget.api.tkNetzGenehmigen(a.id, felder));
-      if (mounted) Navigator.of(context).pop<Object>(r ?? true);
+      final hinweis = r.hinweis;
+      if (hinweis != null && mounted) {
+        await showDialog<void>(
+          context: context,
+          builder: (c) => AlertDialog(
+            title: const Text('Bewilligt, aber bitte prüfen'),
+            content: Text(hinweis),
+            actions: [FilledButton(onPressed: () => Navigator.pop(c), child: const Text('Verstanden'))],
+          ),
+        );
+      }
+      if (mounted) Navigator.of(context).pop<Object>(r.ergebnis ?? true);
     } on BestaetigungPerEmail catch (e) {
       if (!mounted) return;
       await zeigeEmailBestaetigung(context, e);
@@ -490,6 +501,7 @@ class _GenehmigenDialogState extends State<_GenehmigenDialog> {
                     style: _fest,
                     decoration: InputDecoration(labelText: 'VLAN-ID *', helperText: 'Schema <HausNr><NN> — Vorschlag: ${v.vlan ?? '?'}', border: _rahmen),
                   ),
+                  if (v.hinweis != null) Padding(padding: const EdgeInsets.only(top: 8), child: Hinweis(v.hinweis!, art: HinweisArt.warnung)),
                   const SizedBox(height: 12),
                   DropdownButtonFormField<int?>(
                     key: const ValueKey('ap-router'),

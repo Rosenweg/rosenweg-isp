@@ -468,7 +468,7 @@ class TechnikAttrappe {
 
   static const _anschlussFelder = [
     'status', 'anschluss_typ', 'switch_name', 'switch_port', 'vlan', 'bandbreite_down_mbps', 'bandbreite_up_mbps', 'mac_dot1x', //
-    'eigenleistung_chf', 'eigenleistung_datum', 'notizen', 'port_profile_id', 'fixed_ip', 'gastnetz',
+    'eigenleistung_chf', 'eigenleistung_datum', 'notizen', 'port_profile_id', 'fixed_ip', 'gastnetz', 'dose_fest',
   ];
 
   ApiAntwort _anschluss(String methode, String p, Map<dynamic, dynamic> k) {
@@ -480,7 +480,7 @@ class TechnikAttrappe {
       final zeile = <String, dynamic>{
         'id': _naechsterAnschluss++, 'wohnung_id': w['id'], 'wohnung_bezeichnung': w['bezeichnung'], 'stweg': w['stweg'],
         // wie der Server: das Gastnetz nimmt erst das Aendern an
-        for (final f in _anschlussFelder) f: f == 'gastnetz' ? false : (f == 'status' ? (k[f] ?? 'geplant') : k[f]),
+        for (final f in _anschlussFelder) f: f == 'gastnetz' || f == 'dose_fest' ? false : (f == 'status' ? (k[f] ?? 'geplant') : k[f]),
       };
       anschluesse.add(zeile);
       final abgleich = _sync(zeile);

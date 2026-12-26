@@ -183,7 +183,7 @@ class TkNetzAntrag {
 
 /// Vorbelegung fuer «Genehmigen» (GET …/allocation-preview): VLAN-Vorschlag, Router, Subnetz.
 class TkNetzVorschau {
-  const TkNetzVorschau({this.vlan, this.routerId, this.cidr, this.gateway, this.dhcpVon, this.dhcpBis, this.fehler});
+  const TkNetzVorschau({this.vlan, this.routerId, this.cidr, this.gateway, this.dhcpVon, this.dhcpBis, this.fehler, this.hinweis});
   final int? vlan;
   final int? routerId;
   final String? cidr;
@@ -193,6 +193,9 @@ class TkNetzVorschau {
 
   /// Das Subnetz liess sich nicht zuteilen (z. B. Pool erschoepft).
   final String? fehler;
+
+  /// Die vorgeschlagene VLAN-Nummer ist nicht gegen UniFi geprüft (Satz des Servers).
+  final String? hinweis;
 
   factory TkNetzVorschau.aus(Map<String, dynamic> j) {
     final a = _objekt(j['allocation']);
@@ -204,6 +207,7 @@ class TkNetzVorschau {
       dhcpVon: _t(a['dhcp_from']),
       dhcpBis: _t(a['dhcp_to']),
       fehler: _t(j['allocation_error']),
+      hinweis: _t(j['vlan_hinweis']),
     );
   }
 }
@@ -285,9 +289,11 @@ extension TechnikNetzApi on IspApi {
   Future<TkNetzVorschau> tkNetzVorschau(int id) async => TkNetzVorschau.aus(await api.objekt('/api/isp/vlan-requests/$id/allocation-preview'));
 
   /// Genehmigen. Ein Netz mit Router und allen Angaben richtet der Server gleich ein: dann kommt das Ergebnis mit.
-  Future<TkProvErgebnis?> tkNetzGenehmigen(int id, Map<String, dynamic> felder) async {
+  /// `hinweis`: die VLAN-Nummer liess sich nicht gegen UniFi prüfen (Satz des Servers).
+  Future<({TkProvErgebnis? ergebnis, String? hinweis})> tkNetzGenehmigen(int id, Map<String, dynamic> felder) async {
     final j = await api.put('/api/isp/vlan-requests/$id', {'status': 'approved', ...felder});
-    return j is Map && j['provisioning'] != null ? TkProvErgebnis.aus(j['provisioning']) : null;
+    if (j is! Map) return (ergebnis: null, hinweis: null);
+    return (ergebnis: j['provisioning'] != null ? TkProvErgebnis.aus(j['provisioning']) : null, hinweis: _t(j['vlan_hinweis']));
   }
 
   Future<void> tkNetzAblehnen(int id, String grund) => api.put('/api/isp/vlan-requests/$id', {'status': 'rejected', 'ablehnung_grund': grund});

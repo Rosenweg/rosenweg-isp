@@ -6,6 +6,7 @@
 import 'package:rosenweg_basis/rosenweg_basis.dart';
 
 import 'daten.dart';
+import 'daten_dose.dart';
 
 String? _t(Object? v) {
   final s = v?.toString().trim() ?? '';
@@ -98,6 +99,7 @@ class TkAnschluss {
     this.mac,
     this.fixeIp,
     this.gastnetz = false,
+    this.doseFest = false,
     this.notizen,
     this.live,
   });
@@ -126,6 +128,9 @@ class TkAnschluss {
   final String? mac;
   final String? fixeIp;
   final bool gastnetz;
+
+  /// Die Technik hat die Netze an der Dose fest eingestellt: Bewohner ändern sie nicht.
+  final bool doseFest;
   final String? notizen;
   final TkLive? live;
 
@@ -149,6 +154,7 @@ class TkAnschluss {
       mac: _t(j['mac_dot1x']),
       fixeIp: _t(j['fixed_ip']),
       gastnetz: j['gastnetz'] == true,
+      doseFest: j['dose_fest'] == true,
       notizen: _t(j['notizen']),
       live: TkLive.aus(j['live']),
     );
@@ -329,10 +335,10 @@ extension TechnikAnschlussApi on IspApi {
     return a is Map<String, dynamic> ? Anschluss.aus(a) : null;
   }
 
-  Future<void> tkReservieren(int id, {required String ip, required String mac, required String bezeichnung}) =>
-      api.post('/api/isp/subscribers/$id/reservierungen', {'ip': ip, 'mac': mac, 'bezeichnung': bezeichnung});
+  Future<DoseMeldung> tkReservieren(int id, {required String ip, required String mac, required String bezeichnung}) async =>
+      DoseMeldung.aus(await api.post('/api/isp/subscribers/$id/reservierungen', {'ip': ip, 'mac': mac, 'bezeichnung': bezeichnung}));
 
-  Future<void> tkReservierungLoesen(int id, int reservierung) => api.delete('/api/isp/subscribers/$id/reservierungen/$reservierung');
+  Future<DoseMeldung> tkReservierungLoesen(int id, int reservierung) async => DoseMeldung.aus(await api.delete('/api/isp/subscribers/$id/reservierungen/$reservierung'));
 
   Future<List<TkFixIp>> tkFixIps() async {
     final j = await api.objekt('/api/isp/fixed-ips');

@@ -3,8 +3,10 @@ import 'package:material_ui/material_ui.dart';
 import 'package:rosenweg_basis/rosenweg_basis.dart';
 
 import '../daten.dart';
+import '../daten_dose.dart';
 import '../texte.dart';
 import 'anschluss.dart';
+import 'dose_netze.dart';
 
 /// Geführter Weg «Gerät anschliessen» (Welle C2, Entscheid Stefan 25.12.2026): Anschluss wählen (nur
 /// bei mehreren), das Gerät aus der Liste der gerade an der Dose gesehenen Geräte antippen, Namen
@@ -72,7 +74,7 @@ class _GeraetWegSeiteState extends State<GeraetWegSeite> {
   Future<void> _eintragen({GesehenesGeraet? geraet}) async {
     final a = _anschluss;
     if (a == null) return;
-    final ok = await showDialog<bool>(
+    final m = await showDialog<DoseMeldung>(
       context: context,
       builder: (_) => ReservierenDialog(
         api: widget.api,
@@ -82,9 +84,10 @@ class _GeraetWegSeiteState extends State<GeraetWegSeite> {
         macHinweis: 'Das Gerät, das Sie gewählt haben.',
       ),
     );
-    if (ok != true || !mounted) return;
+    if (m == null || !mounted) return;
     _eingetragen = true;
-    zeigeMeldung(context, 'Das Gerät ist eingetragen. Es bekommt immer dieselbe Adresse und darf an Ihre Netzwerkdose.');
+    await zeigeDoseMeldung(context, 'Das Gerät ist eingetragen. Es bekommt immer dieselbe Adresse und darf an Ihre Netzwerkdose.', m);
+    if (!mounted) return;
     await _laden();
   }
 

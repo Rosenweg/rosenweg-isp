@@ -152,6 +152,8 @@ void main() {
     await zeigen(t);
     await t.tap(find.descendant(of: find.byType(NavigationBar), matching: find.text('Anschluss')));
     await t.pumpAndSettle();
+    await t.ensureVisible(find.widgetWithText(FilledButton, 'Gerät eintragen').first);
+    await t.pumpAndSettle();
     await t.tap(find.widgetWithText(FilledButton, 'Gerät eintragen').first);
     await t.pumpAndSettle();
     expect(find.byType(GeraetWegSeite), findsOneWidget);
@@ -159,6 +161,8 @@ void main() {
     await t.pumpAndSettle();
 
     experte.value = true;
+    await t.pumpAndSettle();
+    await t.ensureVisible(find.widgetWithText(FilledButton, 'Gerät eintragen').first);
     await t.pumpAndSettle();
     await t.tap(find.widgetWithText(FilledButton, 'Gerät eintragen').first);
     await t.pumpAndSettle();

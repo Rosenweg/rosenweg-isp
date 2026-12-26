@@ -3,8 +3,10 @@ import 'package:material_ui/material_ui.dart';
 import 'package:rosenweg_basis/rosenweg_basis.dart';
 
 import '../daten.dart';
+import '../daten_dose.dart';
 import '../modus.dart';
 import '../texte.dart';
+import 'dose_netze.dart';
 import 'weg_geraet.dart';
 
 /// Der Anschluss (Titel: Name der Erschliessung): die Netzwerkdose der Wohnung. Zustand, Angaben, Gastnetz an der Dose
@@ -60,12 +62,12 @@ class _AnschlussKarteState extends State<AnschlussKarte> {
       if (await GeraetWegSeite.oeffnen(context, api: widget.api, anschluss: widget.anschluss.id)) await widget.geaendert();
       return;
     }
-    final ok = await showDialog<bool>(
+    final m = await showDialog<DoseMeldung>(
       context: context,
       builder: (_) => ReservierenDialog(api: widget.api, anschluss: widget.anschluss, adresse: adresse, mac: mac),
     );
-    if (ok != true || !mounted) return;
-    zeigeMeldung(context, 'Das Gerät ist eingetragen. Es bekommt immer diese Adresse und darf an Ihre Netzwerkdose.');
+    if (m == null || !mounted) return;
+    await zeigeDoseMeldung(context, 'Das Gerät ist eingetragen. Es bekommt immer diese Adresse und darf an Ihre Netzwerkdose.', m);
     await widget.geaendert();
   }
 
@@ -75,7 +77,10 @@ class _AnschlussKarteState extends State<AnschlussKarte> {
             'und darf nicht mehr an Ihre Netzwerkdose.',
         ja: Tun.geraetEntfernen, gefaehrlich: true);
     if (!ja || !mounted) return;
-    await _tun(() => widget.api.reservierungLoesen(widget.anschluss.id, a.eigeneReservierung!), danach: 'Das Gerät ist entfernt.');
+    await _tun(() async {
+      final m = await widget.api.reservierungLoesen(widget.anschluss.id, a.eigeneReservierung!);
+      if (mounted) await zeigeDoseMeldung(context, 'Das Gerät ist entfernt.', m);
+    });
   }
 
   @override
@@ -151,6 +156,7 @@ class _AnschlussKarteState extends State<AnschlussKarte> {
           value: a.gastnetz,
           onChanged: a.hatPort && !_arbeitet ? _gastnetz : null,
         ),
+        if (a.hatPort) DoseNetzeTeil(api: widget.api, anschluss: a.id, stand: a),
         if (block == null)
           Padding(
             padding: const EdgeInsets.only(top: 8),
@@ -164,6 +170,7 @@ class _AnschlussKarteState extends State<AnschlussKarte> {
             reservieren: _reservieren,
             loesen: _loesen,
           ),
+        if (a.hatPort) DoseGeraeteTeil(api: widget.api, anschluss: a.id, stand: a),
       ]),
     );
   }
@@ -277,7 +284,7 @@ class _AdressZeile extends StatelessWidget {
 
 /// Dialog "Adresse reservieren". [adresse] fest (Zeile im Block) oder zur Wahl aus den freien;
 /// [mac] fest, wenn das Geraet die Adresse schon benutzt. Schickt selbst ab und zeigt die
-/// Antwort des Servers im Dialog; Ergebnis true = reserviert.
+/// Fehler des Servers im Dialog; Ergebnis: was der Server dazu sagt, null = abgebrochen.
 class ReservierenDialog extends StatefulWidget {
   const ReservierenDialog({super.key, required this.api, required this.anschluss, this.adresse, this.mac, this.senden, this.hinweis, this.bezeichnung, this.macHinweis});
   final IspApi api;
@@ -286,7 +293,7 @@ class ReservierenDialog extends StatefulWidget {
   final String? mac;
 
   /// Anderer Weg zum Server (Technik-Sicht: Reservierung fuer einen fremden Anschluss); sonst der eigene Anschluss.
-  final Future<void> Function(String ip, String mac, String bezeichnung)? senden;
+  final Future<DoseMeldung> Function(String ip, String mac, String bezeichnung)? senden;
 
   /// Satz unter den Feldern; sonst der Hinweis fuer Bewohner.
   final String? hinweis;
@@ -330,12 +337,10 @@ class _ReservierenDialogState extends State<ReservierenDialog> {
     setState(() => _arbeitet = true);
     try {
       final senden = widget.senden;
-      if (senden != null) {
-        await senden(_ip!, macNormal(_mac.text)!, bez);
-      } else {
-        await widget.api.adresseReservieren(widget.anschluss.id, ip: _ip!, mac: macNormal(_mac.text)!, bezeichnung: bez);
-      }
-      if (mounted) Navigator.pop(context, true);
+      final m = senden != null
+          ? await senden(_ip!, macNormal(_mac.text)!, bez)
+          : await widget.api.adresseReservieren(widget.anschluss.id, ip: _ip!, mac: macNormal(_mac.text)!, bezeichnung: bez);
+      if (mounted) Navigator.pop(context, m);
     } catch (e) {
       if (mounted) {
         setState(() {
