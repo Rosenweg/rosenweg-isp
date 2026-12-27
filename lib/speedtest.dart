@@ -3,18 +3,16 @@ import 'dart:async';
 import 'dart:math';
 import 'dart:typed_data';
 
-import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:http/http.dart' as http;
 import 'package:rosenweg_basis/rosenweg_basis.dart';
+
+import 'verbindung.dart';
 
 /// Adresse des LibreSpeed-Servers im Haus (Ordner `backend/` mit `empty.php`
 /// und `garbage.php`). Aenderbar beim Bauen: `--dart-define=RW_SPEEDTEST=https://…/backend/`.
 /// Solange der Server nicht steht, meldet die App das ehrlich (Entscheid Stefan 28.11.2026).
 const speedtestAdresse = String.fromEnvironment('RW_SPEEDTEST', defaultValue: 'https://speedtest.rosenweg4303.ch/backend/');
-
-/// Messung ins Internet macht die Init7-Seite (Verweis in der App), nicht dieser Server.
-final speedtestInternetAdresse = Uri.parse('https://speedtest.init7.net/');
 
 class SpeedtestFehler implements Exception {
   SpeedtestFehler(this.text);
@@ -31,25 +29,12 @@ class Messung {
   final double? downMbps;
   final double? upMbps;
 
-  /// 'WLAN', 'Kabel' oder null (unbekannt)
+  /// Verbindung dieses Geräts: 'WLAN', 'Kabel', 'Mobilfunk' oder null (nicht bekannt)
   final String? verbindung;
 }
 
-/// Wie die Person verbunden ist: im WLAN begrenzt meist die Funkstrecke, nicht der Anschluss.
-Future<String?> verbindungsArt() async {
-  try {
-    final r = await Connectivity().checkConnectivity();
-    if (r.contains(ConnectivityResult.ethernet)) return 'Kabel';
-    if (r.contains(ConnectivityResult.wifi)) return 'WLAN';
-    if (r.contains(ConnectivityResult.mobile)) return 'Mobilfunk';
-  } catch (e) {
-    Protokoll.schreiben('Verbindungsart', e);
-  }
-  return null;
-}
-
 /// LibreSpeed-Messung: Ping (`empty.php`), Download (`garbage.php`), Upload (`empty.php` per POST).
-/// Gemessen wird nur bis zum Server im Haus, nie ins Internet.
+/// Gemessen wird nur bis zum Server im Haus; ins Internet misst `internet_messung.dart`.
 class Speedtest {
   Speedtest({String? adresse, this.client, this.dauer = const Duration(seconds: 6), this.parallel = 3, Future<String?> Function()? verbindung, this.cors = kIsWeb})
       : basis = Uri.parse((adresse ?? speedtestAdresse).endsWith('/') ? (adresse ?? speedtestAdresse) : '${adresse ?? speedtestAdresse}/'),

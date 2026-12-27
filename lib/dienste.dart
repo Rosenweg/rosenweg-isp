@@ -7,7 +7,11 @@ import 'package:flutter/services.dart';
 import 'package:rosenweg_basis/rosenweg_basis.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import 'daten.dart';
+import 'internet_messung.dart';
+import 'iperf3_leer.dart' if (dart.library.io) 'iperf3.dart';
 import 'speedtest.dart';
+import 'verbindung.dart';
 
 /// Wo der private WireGuard-Schluessel bleibt: nur auf diesem Geraet (Entscheid
 /// Stefan 28.11.2026). Abgelegt wird die fertige Konfiguration je VPN-Konto.
@@ -140,15 +144,27 @@ class _GeheimState extends State<Geheim> {
 
 /// Alles, was die Seiten von aussen brauchen und Tests ersetzen koennen.
 class Dienste {
-  Dienste({VpnSpeicher? vpn, Speedtest? speedtest, Future<bool> Function(Uri)? oeffnen, SchirmSchutz? schutz})
+  Dienste({VpnSpeicher? vpn, Speedtest? speedtest, Future<bool> Function(Uri)? oeffnen, SchirmSchutz? schutz, InternetMesser Function(IspApi)? internetMesser, Future<String?> Function()? verbindung})
       // Browser: nichts speichern (siehe [EinmalVpnSpeicher]); sonst der Schluesselbund des Systems
       : vpn = vpn ?? (kIsWeb ? EinmalVpnSpeicher() : SchluesselbundVpnSpeicher()),
         speedtest = speedtest ?? Speedtest(),
         oeffnen = oeffnen ?? _imBrowser,
-        schutz = schutz ?? SchirmSchutz();
+        schutz = schutz ?? SchirmSchutz(),
+        // Ein Browser kann kein iperf3: dort misst der Server vom Rosenweg aus
+        internetMesser = internetMesser ?? (kIsWeb ? ServerMesser.new : (_) => geraeteMesser()),
+        verbindung = verbindung ?? verbindungsArt;
 
   final VpnSpeicher vpn;
   final Speedtest speedtest;
+
+  /// Messung ins Internet (fünf Orte)
+  final InternetMesser Function(IspApi) internetMesser;
+
+  /// Wie dieses Gerät verbunden ist (Mobilfunk-Warnung, Satz unter der Messung)
+  final Future<String?> Function() verbindung;
+
+  /// Eine der beiden Messungen läuft: die andere wartet, sonst verfälschen sie sich.
+  final misst = ValueNotifier<bool>(false);
 
   /// Link oeffnen (Browser bzw. die App, die den Link nimmt, z. B. Rosenweg Reparatur).
   final Future<bool> Function(Uri) oeffnen;

@@ -36,7 +36,7 @@ eine App für alle (Bewohner und Technik), Prüfzugang = Prüfkonto mit erfunden
 > Übersicht
 > • Zustand Ihres Anschlusses und geplante Wartungen oder Störungen in Ihrem Haus
 > • Meldung auf das Telefon, wenn die Technik eine Wartung oder Störung einträgt
-> • Speedtest ins Haus
+> • Speedtest ins Haus und ins Internet
 >
 > WLAN
 > • Haus-WLAN und Gast-WLAN mit QR-Code zum Verbinden

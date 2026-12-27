@@ -11,6 +11,7 @@ import 'attrappe_technik.dart';
 import 'attrappe_vxlan.dart';
 import 'attrappe_web.dart';
 import 'dienste.dart';
+import 'internet_messung.dart';
 import 'speedtest.dart';
 import 'wireguard.dart';
 
@@ -694,11 +695,52 @@ http.Client speedtestAttrappe() => MockClient.streaming((r, body) async {
       return http.StreamedResponse(const Stream.empty(), 200);
     });
 
+/// Messung ins Internet mit erfundenen Zahlen, ohne Netz.
+class MesserAttrappe implements InternetMesser {
+  MesserAttrappe({this.schritt = const Duration(milliseconds: 500), this.vonDiesemGeraet = !kIsWeb});
+  final Duration schritt;
+  @override
+  final bool vonDiesemGeraet;
+  bool _aus = false;
+
+  static const _werte = [(8.1, 912.0, 884.0), (15.4, 897.0, 861.0), (19.8, 874.0, 842.0), (0.0, 0.0, 0.0), (92.6, 512.0, 388.0)];
+
+  @override
+  Stream<InternetStand> messen(MessArt art) async* {
+    _aus = false;
+    const laeuft = Richtung(RichtungStand.laeuft), besetzt = Richtung(RichtungStand.besetzt), weg = Richtung(RichtungStand.abgebrochen);
+    final orte = [for (final o in messOrte) OrtStand(o.name)];
+    for (var i = 0; i < orte.length; i++) {
+      final (ping, runter, rauf) = _werte[i];
+      final name = orte[i].name;
+      for (final o in [
+        OrtStand(name, download: laeuft),
+        if (ping == 0)
+          OrtStand(name, download: besetzt, upload: besetzt)
+        else ...[
+          OrtStand(name, pingMs: ping, download: Richtung.gemessen(runter, 6), upload: laeuft),
+          OrtStand(name, pingMs: ping, download: Richtung.gemessen(runter, 6), upload: Richtung.gemessen(rauf, i == 4 ? 4 : 6)),
+        ],
+      ]) {
+        orte[i] = _aus ? OrtStand(name, download: weg, upload: weg) : o;
+        yield InternetStand(orte: [...orte], laeuft: true);
+        if (!_aus) await Future<void>.delayed(schritt);
+      }
+    }
+    yield InternetStand(orte: orte, laeuft: false, beendet: DateTime.now());
+  }
+
+  @override
+  Future<void> abbrechen() async => _aus = true;
+}
+
 /// Dienste fuer RW_ATTRAPPE und die Vorfuehrung: Schluessel nur im Speicher (im Browser gar nicht), Messung gegen die Attrappe, Links nur melden.
 Dienste attrappeDienste() => Dienste(
       // Im Browser wie die echte Web-Version: der Schluessel wird nicht behalten, auch nicht im Speicher
       vpn: kIsWeb ? EinmalVpnSpeicher() : SpeicherVpnSpeicher(),
       speedtest: Speedtest(client: speedtestAttrappe(), dauer: const Duration(milliseconds: 900), verbindung: () async => 'WLAN'),
+      internetMesser: (_) => MesserAttrappe(),
+      verbindung: () async => 'WLAN',
       oeffnen: (u) async {
         Protokoll.schreiben('Attrappe öffnet', u.toString().split('?').first);
         return true;

@@ -11,14 +11,16 @@ import '../dienste.dart';
 import '../speedtest.dart';
 import '../stoerung.dart';
 import '../texte.dart';
+import '../verbindung.dart';
 import 'anschluss.dart' show AngabeZeile;
+import 'internet_messung.dart';
 
 /// Wohin die Knöpfe «Was möchten Sie tun?» führen. Welle C1: in den passenden Reiter oder auf die
 /// heutige Seite; die geführten Wege selbst kommen mit C2.
 enum StartZiel { geraet, vonAussen, vpn, netz, mail, wlan }
 
 /// Reiter «Start»: Lage im Haus, die drei Lampen, «Was möchten Sie tun?», "Stoerung melden"
-/// (Rosenweg Reparatur) und der Speedtest ins Haus. Der Anschluss selbst steht im Reiter «Anschluss».
+/// (Rosenweg Reparatur) und die Messungen bis ins Haus und ins Internet. Der Anschluss selbst steht im Reiter «Anschluss».
 class StartSeite extends StatefulWidget {
   const StartSeite({super.key, required this.api, required this.dienste, required this.gehe, this.meldungen = false, this.name, this.bisherigeAnsicht});
 
@@ -135,6 +137,8 @@ class _StartSeiteState extends State<StartSeite> {
           ),
           const SizedBox(height: 8),
           _SpeedtestKarte(dienste: widget.dienste),
+          const SizedBox(height: 8),
+          InternetMessKarte(api: widget.api, dienste: widget.dienste),
           if (widget.bisherigeAnsicht != null)
             Align(
               alignment: Alignment.centerLeft,
@@ -354,6 +358,9 @@ class _SpeedtestKarteState extends State<_SpeedtestKarte> {
   String? _fehler;
 
   Future<void> _start() async {
+    final misst = widget.dienste.misst;
+    if (misst.value) return;
+    misst.value = true;
     setState(() {
       _laeuft = true;
       _abbrechen = false;
@@ -377,6 +384,7 @@ class _SpeedtestKarteState extends State<_SpeedtestKarte> {
     } on SpeedtestFehler catch (e) {
       if (mounted) setState(() => _fehler = e.text);
     } finally {
+      misst.value = false;
       if (mounted) setState(() => _laeuft = false);
     }
   }
@@ -385,9 +393,9 @@ class _SpeedtestKarteState extends State<_SpeedtestKarte> {
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
     return Abschnitt(
-      titel: 'Geschwindigkeit',
+      titel: 'Geschwindigkeit im Haus',
       symbol: Icons.speed_outlined,
-      erklaerung: 'Misst bis zum Server im Rosenweg-Netz, nicht bis ins Internet.',
+      erklaerung: 'Misst bis zum Server im Rosenweg-Netz, nicht ins Internet.',
       kind: ValueListenableBuilder<Messung?>(
         valueListenable: widget.dienste.letzteMessung,
         builder: (_, m, _) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -402,9 +410,7 @@ class _SpeedtestKarteState extends State<_SpeedtestKarte> {
               _Wert('Ping', m.pingMs, 'ms'),
             ]),
             const SizedBox(height: 8),
-            Text('Gemessen ${m.verbindung != null ? 'im ${m.verbindung == 'WLAN' ? 'WLAN' : m.verbindung}' : ''} um ${_wann(m.zeit)}.'
-                '${m.verbindung == 'WLAN' ? ' Im WLAN begrenzt oft die Funkstrecke, nicht der Anschluss.' : ''}',
-                style: t.bodySmall),
+            Text('Gemessen am ${_wann(m.zeit)}.${verbindungsSatz(m.verbindung)}', style: t.bodySmall),
           ],
           if (_fehler != null) Padding(padding: const EdgeInsets.only(top: 8), child: Text(_fehler!, style: TextStyle(color: Theme.of(context).colorScheme.error))),
           const SizedBox(height: 8),
@@ -412,8 +418,11 @@ class _SpeedtestKarteState extends State<_SpeedtestKarte> {
             if (_laeuft)
               OutlinedButton(onPressed: () => setState(() => _abbrechen = true), child: const Text('Abbrechen'))
             else
-              FilledButton.tonalIcon(onPressed: _start, icon: const Icon(Icons.play_arrow), label: Text(m == null ? 'Messen' : 'Nochmals messen')),
-            TextButton(onPressed: () => widget.dienste.oeffnen(speedtestInternetAdresse), child: const Text('Ins Internet messen (Init7)')),
+              ValueListenableBuilder<bool>(
+                valueListenable: widget.dienste.misst,
+                builder: (_, misst, _) => FilledButton.tonalIcon(
+                    onPressed: misst ? null : _start, icon: const Icon(Icons.play_arrow), label: Text(m == null ? 'Messen' : 'Nochmals messen')),
+              ),
           ]),
         ]),
       ),
