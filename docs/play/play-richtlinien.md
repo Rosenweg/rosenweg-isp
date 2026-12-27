@@ -28,7 +28,7 @@ Meldungen bringen eigene Einträge mit) – vor dem Einreichen am Artefakt nachs
 
 | Berechtigung | Wofür | Ohne Freigabe |
 |---|---|---|
-| `INTERNET` | Haupt-API, Speedtest ins Haus | normale Berechtigung |
+| `INTERNET` | Haupt-API, Speedtest ins Haus und ins Internet (iperf3 zu fremden Messservern, nur auf Tippen) | normale Berechtigung |
 | `ACCESS_NETWORK_STATE` | Netzzustand (Basis) | normale Berechtigung |
 | `CAMERA` (Laufzeit) | QR-Code bei der Anmeldung lesen | gefragt erst beim Tippen; Anmeldung geht auch ohne |
 | `NFC` | Anmeldung mit der Rosenweg-Karte (Basis) | normale Berechtigung |

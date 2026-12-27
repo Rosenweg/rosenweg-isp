@@ -124,9 +124,23 @@ das System selbst erkennt, stehen nur in der Liste.
 Anschluss und die letzte Messung stehen schon im Text. Sie schreiben nur dazu, was nicht geht.
 Läuft gerade eine Wartung, fragt die App vorher nach.
 
-**Geschwindigkeit.** «Messen» misst bis zum Server im Rosenweg (Ping, Download, Upload). Im WLAN
-bremst oft die Funkstrecke, nicht der Anschluss. Messen Sie zum Vergleich auch am Kabel. Die
-Geschwindigkeit ins Internet misst die Seite von Init7 («Ins Internet messen»).
+**Geschwindigkeit im Haus.** «Messen» misst bis zum Server im Rosenweg (Ping, Download, Upload). Im
+WLAN bremst oft die Funkstrecke, nicht der Anschluss. Messen Sie zum Vergleich auch am Kabel. Die
+App schreibt dazu, ob dieses Gerät im WLAN oder am Kabel war. Steht nichts dabei, ist es nicht
+bekannt: Die meisten Browser verraten es nicht.
+
+**Geschwindigkeit ins Internet.** «Ins Internet messen» misst nacheinander zu Servern in Frankfurt,
+Amsterdam, London, Paris und an der USA Ostküste. Das dauert etwa eine Minute, die Tabelle füllt
+sich laufend, und Sie können jederzeit abbrechen.
+
+- **In der installierten App** wird von Ihrem Gerät aus gemessen. Im Mobilfunk fragt die App vorher
+  nach und überträgt höchstens etwa 600 MB. Bei schneller Leitung sind es sonst mehrere GB.
+- **Im Browser** misst unser Server vom Rosenweg aus (höchstens 1 Gbit/s), nicht Ihr Gerät. Alle
+  sehen dieselbe Messung; nach einem Ergebnis ist die nächste nach 10 Minuten möglich. Für alle
+  zusammen gibt es höchstens 20 Messungen in 24 Stunden.
+- **«gerade besetzt»** heisst: Die Server an diesem Ort messen gerade für andere. Versuchen Sie es
+  später nochmals.
+- Unter dem Ort steht, ob über IPv6 oder IPv4 gemessen wurde.
 
 ## Anschluss
 

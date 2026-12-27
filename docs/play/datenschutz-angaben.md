@@ -35,6 +35,9 @@ Absturzberichte an Dritte (die Logdatei bleibt auf dem Gerät).
 ## Wo die Daten hingehen
 
 - **Server der Genossenschaft** (Haupt-API `rosenweg4303.ch`, Anmeldung): alle Anfragen der App.
+- **Messserver für den Speedtest ins Internet** (Clouvider, Leaseweb, Online.net, Moji): nur wenn
+  jemand «Ins Internet messen» tippt. Übertragen werden Zufallsdaten ohne Angaben zur Person,
+  unverschlüsselt (iperf3); die Server sehen die Internetadresse des Anschlusses.
 - **Google (Firebase Cloud Messaging):** nur das Zustell-Token und die Meldung «es gibt
   Neues» (Wartung/Störung) – der Inhalt wird danach vom Server der Genossenschaft geholt.
 - **Eigener Meldungsweg (MQTT) der Genossenschaft:** nur wenn FCM nicht geht. Entscheid

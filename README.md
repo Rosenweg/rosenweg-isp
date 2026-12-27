@@ -82,11 +82,21 @@ Schlüssel.
 
 ### Speedtest
 
-LibreSpeed-Server im Haus, Adresse beim Bauen mit `--dart-define=RW_SPEEDTEST=https://…/backend/`
-(Vorgabe `https://speedtest.rosenweg4303.ch/backend/`, Dateien `empty.php` und `garbage.php`).
-**Den Server gibt es noch nicht.** Ohne ihn meldet die App „Der Speedtest-Server im Haus ist gerade
-nicht erreichbar“; der Rest läuft. Das Ergebnis trägt „WLAN“ oder „Kabel“; für das Internet
-verweist die App auf den Init7-Speedtest.
+**Bis ins Haus:** LibreSpeed-Server (CT 146, Website-Repo `speedtest-lxc/`), Adresse beim Bauen mit
+`--dart-define=RW_SPEEDTEST=https://…/backend/` (Vorgabe `https://speedtest.rosenweg4303.ch/backend/`).
+
+**Ins Internet:** iperf3 zu fünf Orten nacheinander (`messOrte` in `lib/internet_messung.dart`, dieselbe
+Liste wie im Messdienst des Servers), 5 s je Richtung, 4 Ströme, IPv6 vor IPv4. Besetzt: nächster
+Port, dann das zweite Ziel, danach «gerade besetzt»; nie eine falsche 0.
+
+- Installierte App: eigener kleiner iperf3-Client in Dart (`lib/iperf3.dart`, nur TCP), in einem
+  eigenen Isolate. Im Mobilfunk Rückfrage und höchstens 60 MB je Richtung.
+- Browser: `GET`/`POST /api/isp/internet-messung`, `DELETE …/:lauf` – der Server misst vom Rosenweg aus.
+
+WLAN oder Kabel steht nur dabei, wenn es bekannt ist (`lib/verbindung.dart`).
+
+Den Client gegen ein echtes iperf3 prüfen: `RW_IPERF3=/usr/bin/iperf3 flutter test test/iperf3_test.dart`;
+einmal ins Internet: `RW_IPERF_NETZ=Frankfurt` (oder `alle`), sparsam benutzen.
 
 ## Web-Version
 
@@ -104,7 +114,8 @@ Was im Browser anders ist:
 | VPN-Schlüssel | entsteht im Browser, wird **nirgends gespeichert** (`EinmalVpnSpeicher`): QR-Code und Datei gibt es genau einmal gleich nach dem Anlegen, beim Verlassen fragt die Seite nach. Schlüssel vom Server (Rückfall) bleibt abrufbar wie bisher |
 | Bildschirmfotos | kein Schutz möglich (kann keine Web-Seite); WLAN-Passwörter bleiben hinter «Zeigen» |
 | Meldungen | kein Push, keine Abfrage im Hintergrund; bei offener Seite lädt «Start» jede Minute neu |
-| Speedtest | anderer Hostname: die App fragt mit `cors=true`, LibreSpeed erlaubt dann das Lesen (`Access-Control-Allow-Origin`); keine Änderung am Server nötig |
+| Speedtest ins Internet | misst der Server vom Rosenweg aus, nicht dieses Gerät |
+| Speedtest ins Haus | anderer Hostname: die App fragt mit `cors=true`, LibreSpeed erlaubt dann das Lesen (`Access-Control-Allow-Origin`); keine Änderung am Server nötig |
 | Interne Adressen | Links auf interne Adressen (Proxmox, UniFi) gehen nur im Haus oder per VPN; steht dabei |
 | Vorführung | auf der Seite ohne Anmeldung, mit Wahl der Person (Bewohnerin, Technik, Präsident, ohne Wohnung); nur erfundene Daten |
 
@@ -136,7 +147,8 @@ Vor dem Commit `pubspec_overrides.yaml` entfernen und `flutter pub get` laufen l
 | `lib/seiten/` | die Seiten der App (`RosenwegGeruest`: Handy unten, Desktop links) |
 | `lib/daten.dart` | Datenklassen und `InternetApi` (nur „meine“) |
 | `lib/wireguard.dart` | Schlüsselpaar auf dem Gerät (X25519), Konfiguration |
-| `lib/speedtest.dart`, `lib/stoerung.dart` | Messung (LibreSpeed), Link zu Rosenweg Reparatur |
+| `lib/speedtest.dart`, `lib/stoerung.dart` | Messung ins Haus (LibreSpeed), Link zu Rosenweg Reparatur |
+| `lib/internet_messung.dart`, `lib/iperf3.dart`, `lib/verbindung.dart` | Messung ins Internet (App: iperf3, Browser: Server), WLAN oder Kabel |
 | `lib/attrappe.dart` | Vorführdaten statt der API (Tests, Bildschirmfotos, «Vorführung ansehen» in der Fassung aus Google Play) |
 | `docs/play/` | Google Play: Store-Eintrag, Datenschutzangaben, Berechtigungen (Entwürfe; die Konsole bedient Stefan, aus dem Repo wird nichts hochgeladen) |
 | `assets/logo/` | Logo aus dem Baukasten der Basis: `sh assets/logo/erzeugen.sh ../rosenweg-basis` |

@@ -70,6 +70,18 @@ void main() {
       await t.pumpAndSettle();
       await foto(t, 'rosenweg-internet-$datei.png');
     }
+    // Messung ins Internet, fertig gefüllt
+    await zeigen(t, const Size(412, 860));
+    await t.scrollUntilVisible(find.text('Ins Internet messen'), 200, scrollable: find.byType(Scrollable).first);
+    await t.ensureVisible(find.text('Ins Internet messen'));
+    await t.pumpAndSettle();
+    await t.tap(find.text('Ins Internet messen'));
+    for (var i = 0; i < 12; i++) {
+      await t.pump(const Duration(seconds: 1));
+    }
+    await t.ensureVisible(find.text('Nochmals ins Internet messen'));
+    await t.pumpAndSettle();
+    await foto(t, 'rosenweg-internet-messung.png');
     await zeigen(t, const Size(1200, 800));
     await foto(t, 'rosenweg-internet-station.png');
     await zeigen(t, const Size(412, 860), phase: Phase.abgemeldet);
